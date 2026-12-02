@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html class="sim" lang="fr" data-cat="loisirs" data-lod="1">
+<html class="sim" lang="fr" data-cat="loisirs" data-hk-skip="map compass pause">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Trottinette Freestyle – Skatepark</title>
+  <title>Béton Brut – Skatepark</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/theme.css" />
-<link rel="stylesheet" href="./assets/simulateur.css" />
-  <script src="./assets/loader.js" data-name="Trottinette Freestyle" data-driving="trottinette-freestyle" data-menu="#menu-start .card" data-menu-hide=".eyebrow|h1|.lede" data-description="Skatepark en trottinette : enchaîne sauts, rotations et figures pour marquer des points." data-controls="# Touches de base|Z S Q D / flèches : pousser, freiner, tourner|C : caméra|R : replacer|Échap : pause|# Touches du jeu|Espace : saut (maintenir puis relâcher)|Maj : manual · E : revert|En l’air Q D : rotations · S / Z : flips|J U : whips · K I : barspins · L : no-hander|Rails : arriver dans l’axe · Q D équilibre|B : livre des figures · H : aide en jeu|Manette : RT pousser · LT freiner · A saut · en l'air stick gauche rotations et flips · stick droit barre et socle · B sans les mains · RB manual · LB revert · croix grabs · Y caméra · X respawn · Start pause" data-preload="../../assets/models/kick-scooter.glb"></script>
+  <link rel="stylesheet" href="./assets/simulateur.css" />
+  <script src="./assets/loader.js" data-name="Béton Brut" data-driving="trottinette-freestyle" data-description="Un skatepark en béton : enchaîne sauts, rotations et figures pour marquer des points." data-controls="# Touches de base|Z S Q D / flèches : pousser, freiner, tourner|C : caméra|R : replacer|Échap : pause|# Touches du jeu|Espace : saut (maintenir puis relâcher)|Maj : manual · E : revert|En l’air Q D : rotations · S / Z : flips|J U : whips · K I : barspins · L : no-hander|Rails : arriver dans l’axe · Q D équilibre|B : livre des figures · H : aide en jeu|Manette : RT pousser · LT freiner · A saut · en l'air stick gauche rotations et flips · stick droit barre et socle · B sans les mains · RB manual · LB revert · croix grabs · Y caméra · X respawn · Start pause" data-preload="../../assets/models/kick-scooter.glb"></script>
   <script src="./assets/driving-base.js"></script>
   <script src="./assets/site.js" data-project="loisirs/trottinette-freestyle/index.html"></script>
   <script src="./assets/gamepad.js" data-profile="trot"></script>
@@ -18,21 +18,22 @@
 <body>
   <canvas id="gl" tabindex="0" aria-label="Skatepark en 3D"></canvas>
 
-  <!-- HUD -->
+  <!-- HUD : informations utiles, blocs alignés -->
   <div id="hud" hidden>
-    <div class="hud-tl panel">
+    <button id="pause-btn" type="button" data-act="pause" aria-label="Pause">Pause</button>
+    <div class="hud-tl hud-box">
       <span class="lbl" id="hud-mode">Ride libre</span>
       <strong id="hud-score">0</strong>
       <span class="sub" id="hud-best"></span>
     </div>
-    <div class="hud-tr panel">
+    <div class="hud-tr hud-box">
       <span class="timer" id="hud-timer" hidden>2:00</span>
     </div>
-    <div class="hud-speed panel"><b id="hud-speed">0</b> km/h</div>
+    <div class="hud-speed hud-box"><b id="hud-speed">0</b> km/h</div>
     <div id="hud-live"></div>
     <div id="hud-trick" aria-live="polite"></div>
     <div id="hud-balance"><span>Équilibre</span><div class="bar"><i></i></div></div>
-    <div id="hud-combo" class="panel">
+    <div id="hud-combo">
       <div id="combo-list"></div>
       <div id="combo-total"></div>
     </div>
@@ -52,63 +53,65 @@
     </div>
   </div>
 
-  <!-- Écran d'accueil -->
+  <!-- Accueil : le décor 3D en fond, une colonne de texte, cinq actions -->
   <div id="menu-start" class="overlay">
-    <div class="card hero">
-      <p class="eyebrow">Loisirs · Simulateur</p>
-      <h1>Trottinette<br><span>Freestyle</span></h1>
-      <p class="lede">Un skatepark en béton : quarters, vert de 3,2 m, mini rampe, funbox, kickers petit / moyen / gros, escalier avec main courante, rails et ledges. Enchaîne bunny hops, tailwhips, barspins, flips et grinds dans des combos.</p>
+    <section class="home">
+      <p class="kicker">Skatepark · trottinette</p>
+      <h1 class="title">Béton<br>Brut</h1>
+      <p class="lede">Un bloc de béton, des lignes de rampe et de rail. Enchaîne whips, barspins, flips et grinds.</p>
       <label class="field">Point de départ
         <select class="spawn-select"></select>
       </label>
       <div class="actions">
-        <button class="btn primary" data-act="free">Ride libre</button>
+        <button class="btn primary" data-act="free">Jouer</button>
         <button class="btn" data-act="session">Session 2 min</button>
+        <button class="btn" data-act="book">Livre des figures</button>
+        <button class="btn" data-act="settings">Réglages</button>
+        <button class="btn" data-act="controls">Commandes</button>
       </div>
-      <div class="actions small">
-        <button class="btn ghost" data-act="book">Livre des figures</button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <!-- Pause -->
   <div id="menu-pause" class="overlay" hidden>
-    <div class="card">
-      <h2>Pause</h2>
+    <section class="card narrow">
+      <p class="kicker">Pause</p>
       <label class="field">Point de départ
         <select class="spawn-select"></select>
       </label>
       <div class="stack">
-        <button class="btn primary" data-act="resume">Reprendre</button>
+        <button class="btn primary" data-act="resume">Continuer</button>
         <button class="btn" data-act="respawn">Repartir du point de départ</button>
         <button class="btn" data-act="camera">Caméra : Poursuite</button>
-        <button class="btn" data-act="book">Livre des figures &amp; défis</button>
-        <button class="btn ghost" data-act="menu">Menu principal</button>
+        <button class="btn" data-act="book">Livre des figures</button>
+        <button class="btn" data-act="settings">Réglages</button>
+        <button class="btn" data-act="controls">Commandes</button>
+        <button class="btn" data-act="menu">Menu principal</button>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- Résultats de session -->
   <div id="panel-results" class="overlay" hidden>
-    <div class="card">
-      <p class="eyebrow">Fin de la session</p>
+    <section class="card narrow">
+      <p class="kicker">Fin de la session</p>
       <h2 id="res-score">0</h2>
       <p class="sub" id="res-best"></p>
       <dl class="stats">
         <dt>Meilleur combo</dt><dd id="res-combo">0</dd>
         <dt>Meilleure figure</dt><dd id="res-trick">—</dd>
       </dl>
-      <div class="actions">
+      <div class="stack">
         <button class="btn primary" data-act="again">Rejouer</button>
         <button class="btn" data-act="free">Ride libre</button>
-        <button class="btn ghost" data-act="menu">Menu</button>
+        <button class="btn" data-act="menu">Menu</button>
       </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Livre des figures -->
+  <!-- Livre des figures : tableau -->
   <div id="panel-book" class="overlay top" hidden>
-    <div class="card wide">
+    <section class="card wide">
       <div class="head">
         <h2>Livre des figures</h2>
         <button class="x" data-act="close" aria-label="Fermer">✕</button>
@@ -119,12 +122,12 @@
       </div>
       <p class="sub" id="book-count"></p>
       <ul id="book-list"></ul>
-    </div>
+    </section>
   </div>
 
   <!-- Commandes -->
   <div id="panel-controls" class="overlay top" hidden>
-    <div class="card wide">
+    <section class="card wide">
       <div class="head">
         <h2>Commandes</h2>
         <button class="x" data-act="close" aria-label="Fermer">✕</button>
@@ -169,7 +172,46 @@
         </section>
       </div>
       <p class="sub tip">Combos : tant que tu ne poses pas les deux roues plus d’une demi-seconde, les figures s’additionnent et le multiplicateur grimpe. Un manual ou un revert juste après la réception prolonge le combo.</p>
-    </div>
+    </section>
+  </div>
+
+  <!-- Réglages (écran séparé) -->
+  <div id="panel-settings" class="overlay top menu" hidden>
+    <section class="card narrow">
+      <div class="head">
+        <h2>Réglages</h2>
+        <button class="x" data-act="close" aria-label="Fermer">✕</button>
+      </div>
+      <label class="rule"><span>Volume</span><input type="range" id="set-vol" min="0" max="100" step="5" /></label>
+      <fieldset class="pick">
+        <legend>Qualité de l’image</legend>
+        <label><input type="radio" name="q-mode" data-q="mode" value="auto" /><span>auto</span></label>
+        <label><input type="radio" name="q-mode" data-q="mode" value="haut" /><span>haute</span></label>
+        <label><input type="radio" name="q-mode" data-q="mode" value="moyen" /><span>moyenne</span></label>
+        <label><input type="radio" name="q-mode" data-q="mode" value="bas" /><span>basse</span></label>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>Ombres</legend>
+        <label><input type="radio" name="q-shadows" data-q="shadows" value="1" /><span>oui</span></label>
+        <label><input type="radio" name="q-shadows" data-q="shadows" value="0" /><span>non</span></label>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>Portée de vue</legend>
+        <label><input type="radio" name="q-dist" data-q="dist" value="court" /><span>courte</span></label>
+        <label><input type="radio" name="q-dist" data-q="dist" value="normal" /><span>normale</span></label>
+        <label><input type="radio" name="q-dist" data-q="dist" value="long" /><span>longue</span></label>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>Petits détails au loin</legend>
+        <label><input type="radio" name="q-small" data-q="small" value="1" /><span>oui</span></label>
+        <label><input type="radio" name="q-small" data-q="small" value="0" /><span>non</span></label>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>Images par seconde</legend>
+        <label><input type="radio" name="q-fps" data-q="fps30" value="0" /><span>60</span></label>
+        <label><input type="radio" name="q-fps" data-q="fps30" value="1" /><span>30</span></label>
+      </fieldset>
+    </section>
   </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js"}}</script>

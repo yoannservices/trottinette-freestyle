@@ -1,4 +1,6 @@
-# Trottinette Freestyle
+# Béton Brut
+
+*Ancien nom : Trottinette Freestyle.*
 
 Skatepark 3D : whips, barspins, flips et grinds en trottinette freestyle.
 
@@ -27,13 +29,13 @@ Skatepark 3D : whips, barspins, flips et grinds en trottinette freestyle.
 
 ## Lancer en local
 
-Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossier :
+Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossier `web/` :
 
 ```bash
-python -m http.server 8000
+npx --yes http-server . -p 5180 -c-1 -o
 ```
 
-puis allez sur http://localhost:8000 (dans le dossier `web/` de Mes Projets : http://localhost:8000/loisirs/trottinette-freestyle/).
+puis http://localhost:5180/loisirs/trottinette-freestyle/
 
 ## Structure
 
@@ -61,7 +63,9 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 
 - **Trottinette** : `assets/models/kick-scooter.glb` (`js/main.js`).
 - **Caméras (C)** : Poursuite (distance 4,3, hauteur 1,6), Large (7,8 ; 2,8), Proche (2,9 ; 1,15) ; clic gauche + glisser = orbite autour du rider.
-- **Sauvegarde** : clés préfixées `trottfs:`.
+- **Sauvegarde** : clés préfixées `trottfs:` (dont `trottfs:vol`, volume 0-100).
+- **DA** : revue d’architecture et de photo de skate. Décor 3D en plein écran, voile sombre en dégradé, colonne de texte étroite en Archivo (chasse serrée pour les titres), gris béton, blanc, noir, un seul accent discret `--accent` (#d6a72e) sur le bouton principal et la sélection. Aucune rotation, aucune image, aucun motif répété. Fichiers : `index.html` (écrans et HUD), `style.css`.
+- **Menus** : accueil (`#menu-start`, cinq actions), pause (`#menu-pause`, bouton `#pause-btn` dans le HUD), résultats, livre des figures (tableau), commandes (`#panel-controls`), réglages (`#panel-settings`). Les réglages de qualité écrivent dans `assets/quality.js`, comme `perf.js`.
 
 ## Crédits des modèles 3D
 

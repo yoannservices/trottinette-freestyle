@@ -59,7 +59,7 @@
 
   /* ═══ Sons (Web Audio, synthétisés) ═══ */
   const Sfx = (() => {
-    let ctx = null, roll, rollF, grind, grindF, master;
+    let ctx = null, roll, rollF, grind, grindF, master, volume = store.get('vol', 100) / 100;
     function noiseBuf(sec) {
       const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0);
       let last = 0;
@@ -93,7 +93,7 @@
         if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
         try {
           ctx = new (window.AudioContext || window.webkitAudioContext)();
-          master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+          master = ctx.createGain(); master.gain.value = 0.55 * volume; master.connect(ctx.destination);
           [roll, rollF] = loop(700, 0.7);
           [grind, grindF] = loop(2600, 4);
         } catch (e) { ctx = null; }
@@ -106,7 +106,8 @@
         grind.gain.setTargetAtTime(grinding ? 0.12 + Math.min(0.12, speed * 0.02) : 0, t, 0.04);
         grindF.frequency.setTargetAtTime(2200 + speed * 120, t, 0.1);
       },
-      mute(m) { if (master) master.gain.value = m ? 0 : 0.55; },
+      mute(m) { if (master) master.gain.value = m ? 0 : 0.55 * volume; },
+      setVol(v) { volume = v; if (master) master.gain.value = 0.55 * v; },
       land(impact) { burst(380, 0.14, Math.min(0.9, 0.2 + impact * 0.07)); thump(Math.min(0.8, 0.15 + impact * 0.06)); },
       pop() { burst(1800, 0.05, 0.35, 'highpass'); },
       metal() { burst(3200, 0.12, 0.4, 'bandpass'); },
@@ -859,8 +860,10 @@
     const el = $('hud-combo');
     if (!combo.active) { el.classList.remove('on'); return; }
     el.classList.add('on');
-    const names = combo.list.map(t => t.name);
-    $('combo-list').textContent = (names.length > 4 ? '… + ' : '') + names.slice(-4).join(' + ');
+    const names = combo.list.map(t => t.name), list = $('combo-list');
+    list.textContent = '';
+    if (names.length > 4) list.append(Object.assign(document.createElement('span'), { className: 'stk more', textContent: '…' }));
+    for (const n of names.slice(-4)) list.append(Object.assign(document.createElement('span'), { className: 'stk', textContent: n }));
     $('combo-total').textContent = `${fmt(combo.base)} × ${comboMult()}`;
   }
   function renderScore() {
@@ -950,33 +953,31 @@
     Sfx.update(0, false, false);
     renderScore();
   }
-  function closePanels() { show('panel-book', false); show('panel-controls', false); }
+  function closePanels() { show('panel-book', false); show('panel-controls', false); show('panel-settings', false); }
 
   function renderBook(tab = 'tricks') {
     const list = $('book-list');
-    list.innerHTML = '';
+    list.textContent = '';
     document.querySelectorAll('.book-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const cell = (cls, txt) => Object.assign(document.createElement('span'), { className: cls, textContent: txt });
+    const row = (cells, done, head) => {
+      const li = document.createElement('li');
+      li.className = (head ? 'hd' : '') + (done ? ' done' : '');
+      li.append(...cells);
+      list.append(li);
+    };
     if (tab === 'tricks') {
       $('book-count').textContent = `${game.book.size} / ${Tricks.BOOK.length} figures réussies`;
+      row([cell('nm', 'Figure'), cell('kx', 'Touches'), cell('st', 'Niveau'), cell('ok', 'Statut')], false, true);
       for (const b of Tricks.BOOK) {
-        const li = document.createElement('li');
-        li.className = game.book.has(b.id) ? 'done' : '';
-        li.innerHTML = '<span class="ck"></span><div><strong></strong><span class="k"></span></div><span class="stars"></span>';
-        li.querySelector('.ck').textContent = game.book.has(b.id) ? '✓' : '';
-        li.querySelector('strong').textContent = b.name;
-        li.querySelector('.k').textContent = b.keys;
-        li.querySelector('.stars').textContent = '★'.repeat(b.stars) + '☆'.repeat(5 - b.stars);
-        list.appendChild(li);
+        row([cell('nm', b.name), cell('kx', b.keys), cell('st', '★'.repeat(b.stars) + '☆'.repeat(5 - b.stars)),
+          cell('ok', game.book.has(b.id) ? 'Réussie' : 'À faire')], game.book.has(b.id));
       }
     } else {
       $('book-count').textContent = `${game.challenges.size} / ${Tricks.CHALLENGES.length} défis réussis`;
+      row([cell('nm', 'Défi'), cell('kx', ''), cell('st', ''), cell('ok', 'Statut')], false, true);
       for (const c of Tricks.CHALLENGES) {
-        const li = document.createElement('li');
-        li.className = game.challenges.has(c.id) ? 'done' : '';
-        li.innerHTML = '<span class="ck"></span><div><strong></strong></div><span class="stars"></span>';
-        li.querySelector('.ck').textContent = game.challenges.has(c.id) ? '✓' : '';
-        li.querySelector('strong').textContent = c.name;
-        list.appendChild(li);
+        row([cell('nm', c.name), cell('kx', ''), cell('st', ''), cell('ok', game.challenges.has(c.id) ? 'Réussi' : 'À faire')], game.challenges.has(c.id));
       }
     }
   }
@@ -995,11 +996,33 @@
     else if (act === 'menu') { game.state = 'menu'; show('menu-pause', false); show('panel-results', false); show('hud', false); show('menu-start', true); closePanels(); Sfx.update(0, false, false); }
     else if (act === 'book') openBook('tricks');
     else if (act === 'controls') show('panel-controls', true);
+    else if (act === 'settings') show('panel-settings', true);
+    else if (act === 'pause') { if (game.state === 'play') pause(true); }
     else if (act === 'close') closePanels();
     else if (act === 'again') startGame(game.mode);
     else if (act === 'camera') { game.camMode = (game.camMode + 1) % CAMS.length; b.textContent = `Caméra : ${CAMS[game.camMode].name}`; }
   }));
   document.querySelectorAll('.book-tabs button').forEach(b => b.addEventListener('click', () => renderBook(b.dataset.tab)));
+
+  /* ── Réglages : qualité (assets/quality.js, le module lu par perf.js) et volume ── */
+  const volIn = $('set-vol');
+  volIn.value = store.get('vol', 100);
+  volIn.addEventListener('input', () => { store.set('vol', +volIn.value); Sfx.setVol(+volIn.value / 100); });
+  let Qm = null;
+  const syncQ = () => {
+    for (const inp of document.querySelectorAll('input[data-q]')) {
+      const v = Qm.Q[inp.dataset.q], cur = typeof v === 'boolean' ? (v ? '1' : '0') : String(v);
+      inp.checked = inp.value === cur;
+    }
+  };
+  import(new URL('../../assets/quality.js', location.href).href).then(m => { Qm = m; syncQ(); }).catch(() => {});
+  document.querySelectorAll('input[data-q]').forEach(inp => inp.addEventListener('change', () => {
+    if (!Qm || !inp.checked) return;
+    const k = inp.dataset.q;
+    Qm.Q[k] = k === 'mode' || k === 'dist' ? inp.value : inp.value === '1';
+    Qm.save();
+    dispatchEvent(new CustomEvent('gamesettings', { detail: { ...Qm.Q } }));
+  }));
 
   /* ── Commandes tactiles ── */
   const touch = { x: 0, y: 0, grab: false, manual: false };
