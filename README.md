@@ -4,7 +4,7 @@
 
 Skatepark 3D : whips, barspins, flips et grinds en trottinette freestyle.
 
-**▶ Démo en ligne : [https://yoannservices.github.io/trottinette-freestyle/](https://yoannservices.github.io/trottinette-freestyle/)**
+**▶ Démo en ligne : [https://yoannservices.github.io/beton-brut/](https://yoannservices.github.io/beton-brut/)**
 
 ## Fonctionnalités
 
@@ -35,7 +35,7 @@ Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossi
 npx --yes http-server . -p 5180 -c-1 -o
 ```
 
-puis http://localhost:5180/loisirs/trottinette-freestyle/
+puis http://localhost:5180/loisirs/beton-brut/
 
 ## Structure
 
