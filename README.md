@@ -1,6 +1,6 @@
 # Trottinette freestyle
 
-Version : 1.0.0 (2026-12-25)
+Version : 1.0.1 (2026-12-25)
 
 *Ancien nom : Trottinette Freestyle.*
 
@@ -39,10 +39,10 @@ Skatepark 3D : whips, barspins, flips et grinds en trottinette freestyle.
 Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossier `public/web/` :
 
 ```bash
-npx --yes http-server . -p 5180 -c-1 -o
+python -m http.server 8000
 ```
 
-puis http://localhost:5180/loisirs/trottinette-freestyle/
+puis http://localhost:8000/loisirs/trottinette-freestyle/
 
 ## Structure
 
